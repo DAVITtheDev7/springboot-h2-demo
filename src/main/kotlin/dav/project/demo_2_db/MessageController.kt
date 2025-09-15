@@ -11,12 +11,21 @@ class MessageController(
 ) {
 
     @GetMapping
-    fun listMessages(): List<Message> = service.findMessages()
+    fun listMessages() = ResponseEntity.ok(service.findMessages())
+
+
+    @GetMapping("/{id}")
+    fun getMessage(@PathVariable id: String): ResponseEntity<Message> =
+        service.findMessageById(id).toResponseEntity()
 
     @PostMapping
     fun post(@RequestBody message: Message): ResponseEntity<Message> {
         val savedMessage = service.save(message)
-        val location = URI.create("/messages/${savedMessage.id}")
-        return ResponseEntity.created(location).body(savedMessage)
+        return ResponseEntity.created(URI("/${savedMessage.id}")).body(savedMessage)
     }
+
+    private fun Message?.toResponseEntity(): ResponseEntity<Message> =
+        this?.let { ResponseEntity.ok(it) } ?: ResponseEntity.notFound().build()
+
+
 }
